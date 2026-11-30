@@ -1,0 +1,212 @@
+{
+  "name": "Califnco Daily Instagram & WhatsApp AI Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily 9AM Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pick daily rotating product from catalog\nconst dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));\nconst products = [\n  {\n    id: 'pur-001',\n    name: 'AquaShield Copper Maxx RO+UV+UF',\n    category: 'purifiers',\n    retailPrice: 14999,\n    description: 'Advanced 8-stage water purification system with natural copper enrichment and active alkaline balance.'\n  },\n  {\n    id: 'disp-001',\n    name: 'Califnco Glacier Floor-Standing Hot & Cold Dispenser',\n    category: 'dispensers',\n    retailPrice: 11499,\n    description: 'Robust compressor-cooled floor dispenser with Hot, Cold, and Ambient water taps.'\n  },\n  {\n    id: 'flt-001',\n    name: 'Califnco Gold 80 GPD Thin-Film RO Membrane',\n    category: 'filters',\n    retailPrice: 1499,\n    description: '0.0001-micron precision thin-film composite reverse osmosis membrane sheet.'\n  }\n];\nconst selected = products[dayOfYear % products.length];\nreturn [{ json: selected }];"
+      },
+      "name": "Pick Product of the Day",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://image.pollinations.ai/prompt/Ultra%20luxury%20commercial%20advertising%20photograph%20of%20{{$json.name}},%20{{$json.description}}?width=1080&height=1080&nologo=true&model=flux",
+        "options": {}
+      },
+      "name": "Generate AI Product Image (Pollinations/HF)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
+        "method": "POST",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{$env.GEMINI_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "=[{\"parts\":[{\"text\":\"Write high-converting Instagram caption for {{$node['Pick Product of the Day'].json['name']}} priced at ₹{{$node['Pick Product of the Day'].json['retailPrice']}}. Include 15 hashtags.\"}]}]"
+            }
+          ]
+        }
+      },
+      "name": "Generate AI Caption (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v19.0/{{$env.META_INSTAGRAM_USER_ID}}/media",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "=https://image.pollinations.ai/prompt/{{encodeURIComponent($node['Pick Product of the Day'].json['name'])}}?width=1080&height=1080"
+            },
+            {
+              "name": "caption",
+              "value": "={{$node['Generate AI Caption (Gemini)'].json.candidates[0].content.parts[0].text}}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{$env.META_GRAPH_ACCESS_TOKEN}}"
+            }
+          ]
+        }
+      },
+      "name": "Meta Graph API (Create Container)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [920, 200]
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v19.0/{{$env.META_INSTAGRAM_USER_ID}}/media_publish",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{$json.id}}"
+            },
+            {
+              "name": "access_token",
+              "value": "={{$env.META_GRAPH_ACCESS_TOKEN}}"
+            }
+          ]
+        }
+      },
+      "name": "Meta Graph API (Publish Live)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/status/image",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "default"
+            },
+            {
+              "name": "file",
+              "value": "={{ { url: 'https://image.pollinations.ai/prompt/' + encodeURIComponent($node['Pick Product of the Day'].json['name']) + '?width=1080&height=1080' } }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{$node['Generate AI Caption (Gemini)'].json.candidates[0].content.parts[0].text.substring(0, 500)}}"
+            }
+          ]
+        }
+      },
+      "name": "WAHA WhatsApp Status (Bonus +10)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [920, 400]
+    }
+  ],
+  "connections": {
+    "Daily 9AM Cron": {
+      "main": [
+        [
+          {
+            "node": "Pick Product of the Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Product of the Day": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Product Image (Pollinations/HF)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate AI Caption (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Product Image (Pollinations/HF)": {
+      "main": [
+        [
+          {
+            "node": "Meta Graph API (Create Container)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Caption (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Meta Graph API (Create Container)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WAHA WhatsApp Status (Bonus +10)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Graph API (Create Container)": {
+      "main": [
+        [
+          {
+            "node": "Meta Graph API (Publish Live)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

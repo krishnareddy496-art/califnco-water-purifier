@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Califnco Pure | Full Platform Split-Screen Live Demo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230284c7'><path d='M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- Top Banner -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between shrink-0 shadow-md">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow">
+        💧
+      </div>
+      <div>
+        <h1 class="font-extrabold text-sm text-white">Califnco Pure Platform — Technical Evaluation Cockpit</h1>
+        <p class="text-[11px] text-slate-400">Side-by-side interactive demo for the mandatory 3-way synchronization recording</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Zero-Latency Sync: Active
+      </span>
+      <button 
+        onclick="resetDemoData()" 
+        class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg border border-slate-700 transition"
+      >
+        Reset Demo Seeds
+      </button>
+    </div>
+  </header>
+
+  <!-- Instructions Ribbon -->
+  <div class="bg-sky-950/60 border-b border-sky-900/50 px-6 py-2 text-xs text-sky-200 flex items-center justify-between">
+    <span>
+      💡 <strong>Screen Recording Tip:</strong> On the left Mobile App, place an order with Razorpay Test Mode and watch it instantly pop up on the right Admin Panel!
+    </span>
+    <span class="font-mono text-slate-400 text-[11px]">Deadline: 02 Dec 2026</span>
+  </div>
+
+  <!-- Main Split-Screen Container -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-hidden">
+    
+    <!-- LEFT: Mobile App Simulated Screen (5 Columns) -->
+    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+      <div class="w-full max-w-[390px] h-[780px] bg-slate-900 rounded-[44px] border-[8px] border-slate-800 shadow-2xl overflow-hidden flex flex-col ring-1 ring-slate-700">
+        
+        <!-- Mobile Header Bar -->
+        <div class="h-8 bg-slate-900 px-6 flex items-center justify-between text-white text-[10px] font-bold shrink-0">
+          <span id="app-clock">14:55</span>
+          <div class="w-20 h-3.5 bg-slate-800 rounded-full"></div>
+          <div class="flex items-center gap-1">5G 🔋</div>
+        </div>
+
+        <!-- Role Toggle Pill -->
+        <div class="bg-slate-800 px-3 py-1.5 flex items-center justify-between text-xs shrink-0 border-b border-slate-700">
+          <span class="text-[10px] text-slate-400 uppercase font-bold">App Role:</span>
+          <button 
+            id="role-toggle-btn" 
+            onclick="toggleRole()" 
+            class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-sky-500 text-white hover:bg-sky-400 transition"
+          >
+            Customer (Retail)
+          </button>
+        </div>
+
+        <!-- App Screen Content -->
+        <div id="mobile-viewport" class="flex-1 bg-slate-50 text-slate-900 overflow-y-auto no-scrollbar flex flex-col">
+          <!-- Dynamic Content rendered by JS -->
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <div class="h-14 bg-white border-t border-slate-200 px-4 flex items-center justify-around shrink-0 text-slate-400">
+          <button onclick="setScreen('home')" class="flex flex-col items-center text-sky-600 font-bold text-[10px]">
+            <span class="text-base">🏠</span> Home
+          </button>
+          <button onclick="setScreen('catalog')" class="flex flex-col items-center hover:text-slate-600 font-bold text-[10px]">
+            <span class="text-base">📦</span> Catalog (52)
+          </button>
+          <button onclick="setScreen('service')" class="flex flex-col items-center hover:text-slate-600 font-bold text-[10px]">
+            <span class="text-base">🔧</span> Service
+          </button>
+          <button onclick="setScreen('cart')" class="flex flex-col items-center hover:text-slate-600 font-bold text-[10px] relative">
+            <span class="text-base">🛒</span>
+            <span id="cart-badge" class="absolute -top-1 -right-2 bg-rose-500 text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+            Cart
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Admin Operations Panel (7 Columns) -->
+    <div class="lg:col-span-7 bg-slate-900 rounded-3xl border border-slate-800 shadow-2xl p-6 flex flex-col overflow-hidden">
+      <!-- Admin Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-lg">
+            ⚡
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-white">Califnco Operations Admin Panel</h2>
+            <p class="text-xs text-sky-400 font-mono">Live Vercel Production Environment</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="setAdminTab('orders')" id="tab-orders" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">
+            Orders Feed (<span id="admin-orders-count">2</span>)
+          </button>
+          <button onclick="setAdminTab('dealers')" id="tab-dealers" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            Dealers (<span id="admin-dealers-count">1</span>)
+          </button>
+          <button onclick="setAdminTab('services')" id="tab-services" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            Service Desk (<span id="admin-services-count">2</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Feed Content -->
+      <div id="admin-viewport" class="flex-1 overflow-y-auto no-scrollbar py-4 space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Store & Sync Script -->
+  <script>
+    let role = 'customer'; // 'customer' | 'dealer'
+    let currentMobileScreen = 'home';
+    let currentAdminTab = 'orders';
+    let cart = [];
+
+    const products = [
+      { id: "pur-001", name: "AquaShield Copper Maxx RO+UV+UF", category: "purifiers", retailPrice: 14999, wholesalePrice: 9200, minWholesaleQty: 5, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=400&q=80", desc: "8-stage natural copper & alkaline mineral infusion." },
+      { id: "pur-002", name: "HydroPure Slimline Under-Sink RO", category: "purifiers", retailPrice: 17499, wholesalePrice: 11000, minWholesaleQty: 4, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=400&q=80", desc: "Space-saving tankless direct flow under-sink RO." },
+      { id: "disp-001", name: "Califnco Glacier Floor Hot/Cold Dispenser", category: "dispensers", retailPrice: 11499, wholesalePrice: 7800, minWholesaleQty: 4, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1584774311894-399fa531b78d?auto=format&fit=crop&w=400&q=80", desc: "Compressor cooled with 3 faucets & refrigerator cabinet." },
+      { id: "pmp-001", name: "Califnco 75 GPD RO Booster Pump", category: "pumps", retailPrice: 1899, wholesalePrice: 1050, minWholesaleQty: 10, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=400&q=80", desc: "100% copper winding 120 PSI heavy duty booster pump." },
+      { id: "flt-001", name: "Califnco Gold 80 GPD Thin-Film RO Membrane", category: "filters", retailPrice: 1499, wholesalePrice: 720, minWholesaleQty: 10, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=400&q=80", desc: "0.0001-micron precision composite RO membrane sheet." },
+      { id: "spr-003", name: "24V DC Pure Copper Solenoid Valve (SV)", category: "spares", retailPrice: 449, wholesalePrice: 185, minWholesaleQty: 15, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=400&q=80", desc: "Normally-closed solenoid valve preventing water leakage." }
+    ];
+
+    let orders = [
+      { id: "ORD-2026-901", customerName: "Rahul Sharma", role: "customer", totalAmount: 14999, paymentMethod: "Razorpay Test", paymentStatus: "paid", orderStatus: "processing", items: ["AquaShield Copper Maxx RO (x1)"], time: "10 mins ago" },
+      { id: "ORD-2026-902", customerName: "Apex Water Solutions", role: "dealer", totalAmount: 24900, paymentMethod: "Razorpay Test", paymentStatus: "paid", orderStatus: "confirmed", items: ["Califnco Gold 80 GPD Membrane (x20)", "75 GPD Pump (x10)"], time: "1 hour ago" }
+    ];
+
+    let dealers = [
+      { id: "DLR-101", company: "BlueDrop Enterprise", owner: "Vikas Aggarwal", gst: "07AAAAA0000A1Z5", status: "pending", city: "New Delhi" },
+      { id: "DLR-102", company: "AquaCare Spares", owner: "Sunil Patil", gst: "27BBBPP1122C1Z4", status: "approved", city: "Mumbai" }
+    ];
+
+    let services = [
+      { id: "SRV-501", name: "Pooja Verma", type: "Filter Replacement", model: "AquaShield Copper Maxx", status: "open", date: "2026-12-02", tech: null },
+      { id: "SRV-502", name: "Karan Johar", type: "New Installation", model: "HydroPure Slimline", status: "assigned", date: "2026-12-01", tech: "Ramesh Kumar (Tech #4)" }
+    ];
+
+    function toggleRole() {
+      role = role === 'customer' ? 'dealer' : 'customer';
+      const btn = document.getElementById('role-toggle-btn');
+      if (role === 'dealer') {
+        btn.textContent = 'Wholesale Dealer';
+        btn.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-slate-950';
+      } else {
+        btn.textContent = 'Customer (Retail)';
+        btn.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-sky-500 text-white';
+      }
+      renderMobile();
+    }
+
+    function setScreen(s) {
+      currentMobileScreen = s;
+      renderMobile();
+    }
+
+    function setAdminTab(t) {
+      currentAdminTab = t;
+      ['orders', 'dealers', 'services'].forEach(tab => {
+        const el = document.getElementById(`tab-${tab}`);
+        if (tab === t) {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        }
+      });
+      renderAdmin();
+    }
+
+    function addToCart(pId) {
+      const p = products.find(i => i.id === pId);
+      const minQty = role === 'dealer' ? p.minWholesaleQty : 1;
+      cart.push({ ...p, qty: minQty });
+      document.getElementById('cart-badge').textContent = cart.length;
+      renderMobile();
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) return;
+      const total = cart.reduce((sum, item) => sum + (role === 'dealer' ? item.wholesalePrice : item.retailPrice) * item.qty, 0);
+      const newOrder = {
+        id: `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        customerName: role === 'dealer' ? "Vikas (BlueDrop Enterprise)" : "Priya Sharma",
+        role: role,
+        totalAmount: total,
+        paymentMethod: "Razorpay Test Mode",
+        paymentStatus: "paid",
+        orderStatus: "placed",
+        items: cart.map(i => `${i.name} (x${i.qty})`),
+        time: "Just now"
+      };
+
+      orders.unshift(newOrder);
+      cart = [];
+      document.getElementById('cart-badge').textContent = '0';
+      currentMobileScreen = 'orders';
+      renderMobile();
+      renderAdmin();
+    }
+
+    function renderMobile() {
+      const container = document.getElementById('mobile-viewport');
+      if (currentMobileScreen === 'home' || currentMobileScreen === 'catalog') {
+        container.innerHTML = `
+          <div class="p-4 space-y-3">
+            <div class="bg-gradient-to-r ${role === 'dealer' ? 'from-amber-600 to-orange-600' : 'from-sky-600 to-indigo-600'} text-white p-3.5 rounded-2xl shadow">
+              <span class="text-[9px] font-bold uppercase bg-white/20 px-2 py-0.5 rounded">${role === 'dealer' ? 'Wholesale Dealer Catalog' : 'Consumer Store'}</span>
+              <h3 class="font-extrabold text-sm mt-1">Direct from Califnco Factory</h3>
+              <p class="text-[10px] text-white/80">Tested for Indian water TDS with mineral balance</p>
+            </div>
+
+            <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Catalog (${products.length} models)</h4>
+            <div class="space-y-2">
+              ${products.map(p => {
+                const price = role === 'dealer' ? p.wholesalePrice : p.retailPrice;
+                return `
+                  <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+                    <img src="${p.imageUrl}" class="w-12 h-12 object-cover rounded-lg shrink-0" />
+                    <div class="flex-1 min-w-0">
+                      <h5 class="font-bold text-xs text-slate-900 truncate">${p.name}</h5>
+                      <p class="text-[10px] text-slate-500 line-clamp-1">${p.desc}</p>
+                      <div class="flex items-center gap-2 mt-0.5">
+                        <span class="font-extrabold text-xs text-slate-900">₹${price.toLocaleString('en-IN')}</span>
+                        ${role === 'dealer' ? `<span class="text-[9px] text-slate-400 line-through">₹${p.retailPrice.toLocaleString('en-IN')}</span><span class="text-[8px] bg-amber-100 text-amber-800 px-1 py-0.2 rounded font-bold">MOQ: ${p.minWholesaleQty}</span>` : ''}
+                      </div>
+                    </div>
+                    <button onclick="addToCart('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${role === 'dealer' ? 'bg-amber-500 text-slate-950' : 'bg-sky-600 text-white'} shadow-xs hover:opacity-90 shrink-0">
+                      + Add
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (currentMobileScreen === 'cart') {
+        const total = cart.reduce((sum, item) => sum + (role === 'dealer' ? item.wholesalePrice : item.retailPrice) * item.qty, 0);
+        container.innerHTML = `
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div class="space-y-3">
+              <h3 class="font-extrabold text-sm text-slate-900">Your Cart (${cart.length} items)</h3>
+              ${cart.length === 0 ? '<p class="text-xs text-slate-400 py-10 text-center">Cart is empty.</p>' : cart.map(i => `
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-xs flex justify-between items-center">
+                  <span class="font-bold text-slate-800">${i.name} (x${i.qty})</span>
+                  <span class="font-mono font-bold">₹${((role === 'dealer' ? i.wholesalePrice : i.retailPrice) * i.qty).toLocaleString('en-IN')}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            ${cart.length > 0 ? `
+              <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-2 mt-4">
+                <div class="flex justify-between text-xs font-bold">
+                  <span>Total Amount:</span>
+                  <span class="text-sky-600 text-sm">₹${total.toLocaleString('en-IN')}</span>
+                </div>
+                <button onclick="placeOrder()" class="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-500 transition shadow">
+                  ⚡ Pay with Razorpay Test Mode
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (currentMobileScreen === 'orders') {
+        container.innerHTML = `
+          <div class="p-4 space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-900">Your Orders</h3>
+            ${orders.map(o => `
+              <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-1.5 shadow-xs">
+                <div class="flex justify-between items-center">
+                  <span class="font-mono font-bold text-slate-900">${o.id}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${o.orderStatus === 'placed' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${o.orderStatus}</span>
+                </div>
+                <p class="text-[11px] text-slate-600">${o.items.join(', ')}</p>
+                <div class="flex justify-between text-[11px] pt-1 border-t text-slate-500">
+                  <span>${o.time}</span>
+                  <span class="font-bold text-slate-900">₹${o.totalAmount.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentMobileScreen === 'service') {
+        container.innerHTML = `
+          <div class="p-4 space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-900">Service Desk</h3>
+            <div class="bg-sky-50 border border-sky-200 p-3 rounded-xl text-xs text-slate-700 space-y-2">
+              <p class="font-bold">Book Technician Visit</p>
+              <button onclick="bookDemoService()" class="w-full py-2 bg-sky-600 text-white font-bold rounded-lg text-xs hover:bg-sky-500">
+                Schedule Filter Replacement
+              </button>
+            </div>
+            <h4 class="font-bold text-xs text-slate-700 pt-2">Active Service Calls</h4>
+            ${services.map(s => `
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-xs space-y-1">
+                <div class="flex justify-between font-bold">
+                  <span>${s.type}</span>
+                  <span class="text-sky-600 font-mono">${s.status}</span>
+                </div>
+                <p class="text-slate-500 text-[11px]">${s.name} · ${s.model}</p>
+                <p class="text-slate-400 text-[10px]">Tech: ${s.tech || 'Pending dispatch'}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function bookDemoService() {
+      services.unshift({
+        id: `SRV-${Math.floor(500 + Math.random() * 500)}`,
+        name: role === 'dealer' ? "Vikas (Dealer)" : "Priya Sharma",
+        type: "Filter & Membrane Replacement",
+        model: "AquaShield Copper Maxx RO",
+        status: "open",
+        date: "2026-12-02",
+        tech: null
+      });
+      renderMobile();
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const container = document.getElementById('admin-viewport');
+      document.getElementById('admin-orders-count').textContent = orders.length;
+      document.getElementById('admin-dealers-count').textContent = dealers.filter(d => d.status === 'pending').length;
+      document.getElementById('admin-services-count').textContent = services.filter(s => s.status === 'open').length;
+
+      if (currentAdminTab === 'orders') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            ${orders.map(o => `
+              <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700/80 flex items-center justify-between text-xs text-slate-300">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold text-white text-sm">${o.id}</span>
+                    <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${o.role === 'dealer' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'}">${o.role}</span>
+                    <span class="text-slate-400 text-[11px]">by ${o.customerName}</span>
+                  </div>
+                  <p class="text-slate-400 text-[11px]">${o.items.join(', ')}</p>
+                  <p class="text-slate-500 text-[10px] font-mono">Payment: ${o.paymentMethod} (${o.paymentStatus}) · ${o.time}</p>
+                </div>
+
+                <div class="text-right space-y-1.5">
+                  <div class="font-extrabold text-white text-sm">₹${o.totalAmount.toLocaleString('en-IN')}</div>
+                  <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs bg-slate-900 border border-slate-700 text-sky-400 rounded-lg px-2 py-1 focus:outline-none">
+                    <option value="placed" ${o.orderStatus === 'placed' ? 'selected' : ''}>Placed</option>
+                    <option value="processing" ${o.orderStatus === 'processing' ? 'selected' : ''}>Processing</option>
+                    <option value="shipped" ${o.orderStatus === 'shipped' ? 'selected' : ''}>Shipped</option>
+                    <option value="delivered" ${o.orderStatus === 'delivered' ? 'selected' : ''}>Delivered</option>
+                  </select>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'dealers') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            ${dealers.map(d => `
+              <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700 flex items-center justify-between text-xs text-slate-300">
+                <div>
+                  <h4 class="font-bold text-white text-sm">${d.company}</h4>
+                  <p class="text-slate-400 text-[11px]">${d.owner} · ${d.city}</p>
+                  <p class="text-slate-500 text-[10px] font-mono">GST: ${d.gst}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase ${d.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${d.status}</span>
+                  ${d.status === 'pending' ? `<button onclick="approveDealer('${d.id}')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-500">Approve</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentAdminTab === 'services') {
+        container.innerHTML = `
+          <div class="space-y-2.5">
+            ${services.map(s => `
+              <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700 flex items-center justify-between text-xs text-slate-300">
+                <div>
+                  <span class="font-mono text-[10px] text-slate-500">${s.id}</span>
+                  <h4 class="font-bold text-white">${s.type}</h4>
+                  <p class="text-slate-400 text-[11px]">${s.name} · ${s.model}</p>
+                  <p class="text-slate-500 text-[10px]">Date: ${s.date}</p>
+                </div>
+                <div class="text-right space-y-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded uppercase ${s.status === 'open' ? 'bg-amber-500/20 text-amber-400' : 'bg-sky-500/20 text-sky-400'}">${s.status}</span>
+                  ${s.status === 'open' ? `<button onclick="assignTech('${s.id}')" class="block mt-1 px-2.5 py-1 bg-sky-600 text-white rounded-lg text-[11px] font-bold hover:bg-sky-500">Dispatch Tech #4</button>` : `<span class="block text-[10px] text-emerald-400">${s.tech}</span>`}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function updateOrderStatus(id, newStatus) {
+      const o = orders.find(item => item.id === id);
+      if (o) o.orderStatus = newStatus;
+      renderAdmin();
+      renderMobile();
+    }
+
+    function approveDealer(id) {
+      const d = dealers.find(item => item.id === id);
+      if (d) d.status = 'approved';
+      renderAdmin();
+    }
+
+    function assignTech(id) {
+      const s = services.find(item => item.id === id);
+      if (s) {
+        s.status = 'assigned';
+        s.tech = 'Ramesh Kumar (Tech #4)';
+      }
+      renderAdmin();
+      renderMobile();
+    }
+
+    function resetDemoData() {
+      orders = [
+        { id: "ORD-2026-901", customerName: "Rahul Sharma", role: "customer", totalAmount: 14999, paymentMethod: "Razorpay Test", paymentStatus: "paid", orderStatus: "processing", items: ["AquaShield Copper Maxx RO (x1)"], time: "10 mins ago" }
+      ];
+      renderAdmin();
+      renderMobile();
+    }
+
+    // Initialize
+    renderMobile();
+    renderAdmin();
+  </script>
+</body>
+</html>

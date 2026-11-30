@@ -1,0 +1,14 @@
+{
+  "name": "califnco-ai-automation",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-Cost AI Daily Instagram & WhatsApp Status Automated Pipeline for Califnco",
+  "scripts": {
+    "start": "node daily_scheduler.js",
+    "post:today": "node run_daily_post.js",
+    "test:dry": "node run_daily_post.js --dry-run"
+  },
+  "dependencies": {
+    "node-cron": "^3.0.3"
+  }
+}

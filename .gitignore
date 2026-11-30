@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.expo/
+.expo-verify/
+.vercel/
+.env
+.env.local
+generated_posts/
+*.log
+.DS_Store
