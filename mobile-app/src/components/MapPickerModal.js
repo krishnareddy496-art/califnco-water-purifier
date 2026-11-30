@@ -133,7 +133,13 @@ export default function MapPickerModal({ visible, initialCoords, onClose, onSele
             />
           ) : (
             <WebView
-              source={{ html: leafletHtml }}
+              source={{
+                html: leafletHtml,
+                baseUrl: 'https://califnco-admin-plum.vercel.app'
+              }}
+              originWhitelist={['*']}
+              javaScriptEnabled
+              domStorageEnabled
               style={{ flex: 1 }}
               onMessage={(e) => {
                 try {

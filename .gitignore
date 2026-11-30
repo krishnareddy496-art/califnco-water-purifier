@@ -6,5 +6,7 @@ dist/
 .env
 .env.local
 generated_posts/
+*.apk
 *.log
 .DS_Store
+mobile-app/android/

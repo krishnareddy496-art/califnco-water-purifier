@@ -132,7 +132,13 @@ export default function RazorpayModal({ visible, shippingAddress, onClose, onOrd
           {showLiveWebView ? (
             <View style={{ height: 520 }}>
               <WebView
-                source={{ html: razorpayCheckoutHtml }}
+                source={{
+                  html: razorpayCheckoutHtml,
+                  baseUrl: 'https://califnco-admin-plum.vercel.app'
+                }}
+                originWhitelist={['*']}
+                javaScriptEnabled
+                domStorageEnabled
                 onMessage={(e) => {
                   try {
                     const msg = JSON.parse(e.nativeEvent.data);
